@@ -1,4 +1,4 @@
-# Báo cáo cá nhân · Day26 Release gate — HoVaTen-MSSV
+# Báo cáo cá nhân · Day26 Release gate — NguyenHoangVanTienManh-2A202603717
 
 Đổi tên file theo quy tắc `MSSV_HoTen.md`, ví dụ `20241234_NguyenVanAn.md`.
 
@@ -6,12 +6,12 @@
 
 ## 1. Thông tin
 
-- Họ tên:
-- MSSV (trùng `student.yaml`):
-- Email:
-- Link repository:
+- Họ tên: Nguyễn Hoàng Văn Tiến Mạnh
+- MSSV (trùng `student.yaml`): 2A202603717
+- Email: nhvtmanh@gmail.com
+- Link repository: https://github.com/nhvtmanh/K5-Track2-DAY26-NguyenHoangVanTienManh-2A202603717-LLMOps-AgentOps-Release-Observability.git
 - Dataset version (in ra khi chạy `eval`):
-- Hệ điều hành / Python:
+- Hệ điều hành / Python: Microsoft Windows 11 Home Single Language (64-bit) / Python 3.11.9
 
 ## 2. CP1 — Trace agent ADK
 
@@ -38,12 +38,12 @@
 - Bạn sửa gì trong `v2.yaml`, nhắm vào điểm yếu nào ở CP2:
 - Metric v1 → v2 (bảng):
 
-| Metric | v1 | v2 |
-|---|---|---|
-| score | | |
-| category / priority / escalate | | |
-| p95 latency | | |
-| cost / item | | |
+| Metric                         | v1  | v2  |
+| ------------------------------ | --- | --- |
+| score                          |     |     |
+| category / priority / escalate |     |     |
+| p95 latency                    |     |     |
+| cost / item                    |     |     |
 
 - Đánh đổi cost/latency so với giới hạn trong policy:
 - Release `paused` (judge-timeout) và `promoted`: release id, đường dẫn evidence:
