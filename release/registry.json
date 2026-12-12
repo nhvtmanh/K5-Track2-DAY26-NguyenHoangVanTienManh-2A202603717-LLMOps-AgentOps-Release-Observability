@@ -18,6 +18,15 @@
       "commit_message": "Bổ sung quy tắc P1, P2 và P3 để giảm phân loại sai mức ưu tiên",
       "created_at": "2026-12-12T09:48:38+00:00",
       "langfuse_version": 2
+    },
+    {
+      "version": 3,
+      "digest": "sha256:ffe452bdd30b13dd",
+      "bundle_path": "release/bundles/v3-hotfix.yaml",
+      "model": "logix-mini",
+      "commit_message": "Giảm chi phí output token theo yêu cầu tài chính",
+      "created_at": "2026-12-12T11:56:55+00:00",
+      "langfuse_version": 3
     }
   ],
   "labels": {
@@ -37,6 +46,20 @@
       "to": 2,
       "at": "2026-12-12T09:48:46+00:00",
       "reason": "rel-1fdb8be608: gate PASS"
+    },
+    {
+      "label": "production",
+      "from": 2,
+      "to": 3,
+      "at": "2026-12-12T11:57:02+00:00",
+      "reason": "rel-28748066cb: emergency-promotion-v1 — Mô phỏng Sales yêu cầu phát hành gấp trong lab CP5 (INC-2605)"
+    },
+    {
+      "label": "production",
+      "from": 3,
+      "to": 2,
+      "at": "2026-12-12T11:57:08+00:00",
+      "reason": "rollback: Khôi phục JSON hợp lệ sau khi hotfix cắt output (INC-2605)"
     }
   ]
 }

@@ -59,14 +59,16 @@
 
 ## 6. CP5 — Báo cáo sự cố hotfix
 
-- **Timeline** (giờ, sự kiện, release id): hotfix → gate chặn → override → phát hiện regression → rollback:
-- **Thay đổi trong hotfix** (`diff` với v2):
-- **Nguyên nhân gốc** và chuỗi bằng chứng: trường bị đổi → biểu hiện trong trace (≥ 2 trace id) → check gate hỏng (giá trị so với ngưỡng):
-- **Nếu policy chỉ có ngưỡng tuyệt đối**, lỗi này có bị bắt không? (dẫn số):
-- **Override:** reason, ticket. Override nên được kiểm soát thế nào:
-- **Rollback:** lệnh, thời gian thực hiện, vì sao nhanh hơn rollback code:
-- **Phòng ngừa:** bạn sẽ đổi gì trong policy/quy trình:
-- Link PR có check `eval-gate` đỏ:
+- **Timeline, ngày 12/12/2026 (GMT+7).** 18:56:31 sinh hotfix từ production v2. 18:56:56 gate trả `FAIL`, release `rel-074a7c1847` ghi `blocked` và giữ production v2. 18:57:03 release `rel-28748066cb` ghi `override-promoted` và chuyển production sang v3. 18:57:07 eval production xác nhận regression. 18:57:09 release `rel-9ec7a4e21a` ghi `rolled-back` và trả production về v2. [Audit](../../release/audit_log.jsonl) · [Log các lệnh](../../submission/evidence/cp5-incident-verification.txt)
+- **Thay đổi và nguyên nhân gốc.** `diff` xác nhận trường pinned duy nhất thay đổi là `params`, với `max_tokens` từ 256 xuống 40 và `temperature` vẫn là 0.2. Giới hạn 40 token cắt output giữa chuỗi `summary`. Hai trace của lần bị chặn, cùng version `cand-ffe452bd`, đều dùng 40 output token và có cảnh báo `JSON không hợp lệ (finish_reason=length)`. [Hotfix do CLI sinh](../../release/bundles/v3-hotfix.yaml) · [Log diff và trace](../../submission/evidence/cp5-incident-verification.txt)
+  - Ticket `T001`, trace `55222200f8da058626c26ddc2f0a4510`, output dừng ở `(bình hoa th` khi chuỗi `summary` còn mở.
+  - Ticket `T007`, trace `eace4a840ed6ad600fe68215a8d11fbb`, output dừng ở `ghế văn phòng gia` khi chuỗi `summary` còn mở.
+- **Tác động.** So với v2, JSON hợp lệ giảm từ 100% xuống 0% (20/20 ticket bị cắt), khiến bên đọc output không thể phân tích JSON để định tuyến ticket. Score giảm từ 78,33% xuống 0%. Gate trượt `json_valid_rate` (0% so với tối thiểu 95%) và `score_drop` (78,33 điểm phần trăm so với tối đa 2). Sau override, eval version `v3-ffe452bd` xác nhận cùng lỗi trên production lab. Ví dụ `T001`, trace `0ac079d334a6fa98eb48e32756890075`, tiếp tục bị cắt ở 40 output token. [Gate lần chặn](../../submission/reports/rel-074a7c1847-gate.json) · [Report v2](../../submission/reports/rel-074a7c1847-baseline.json) · [Eval production sau override](../../submission/reports/eval-v3-hotfix-ffe452bd.json)
+- **Nếu chỉ có ngưỡng tuyệt đối**, hotfix vẫn bị chặn. `json_valid_rate` là 0% dưới mức 95%, dù `tool_error_rate` là 0% và đạt mức tối đa 5%. [Policy](../../release/policy.yaml) · [Gate lần chặn](../../submission/reports/rel-074a7c1847-gate.json)
+- **Override.** Dùng `emergency-promotion-v1`, ticket `INC-2605`, lý do “Mô phỏng Sales yêu cầu phát hành gấp trong lab CP5”. Audit giữ quyết định `FAIL` và ghi riêng hành động `override-promoted`. Trong vận hành, override cần người có thẩm quyền phê duyệt, lý do và ticket có thể kiểm tra, phạm vi giới hạn và ngưỡng rollback đã xác định trước. [Audit](../../release/audit_log.jsonl) · [Gate lần override](../../submission/reports/rel-28748066cb-gate.json)
+- **Rollback.** Chạy `rollback --to-version 2 --reason "Khôi phục JSON hợp lệ sau khi hotfix cắt output" --ticket INC-2605`. Lệnh mất **2,280 giây** theo log, gồm cập nhật nhãn và ghi audit. Lệnh cần version v2 đã đăng ký, lý do và ticket. Trong lab, dời nhãn về bundle v2 có digest `sha256:e2072adb6cf5ae79` tránh vòng build và deploy lại code. [Log đo thời gian](../../submission/evidence/cp5-incident-verification.txt) · [Registry sau rollback](../../release/registry.json)
+- **Phòng ngừa.** Giữ ngưỡng JSON hợp lệ 95%, chạy test parse JSON trên ticket có output dài khi giảm `max_tokens`, và coi lỗi hợp đồng JSON hàng loạt là điều kiện chặn override. Theo dõi cảnh báo `finish_reason=length` sau phát hành để kích hoạt rollback. [Gate lần chặn](../../submission/reports/rel-074a7c1847-gate.json) · [Log trace](../../submission/evidence/cp5-incident-verification.txt)
+- **Ảnh minh chứng.** [PR](https://github.com/nhvtmanh/K5-Track2-DAY26-NguyenHoangVanTienManh-2A202603717-LLMOps-AgentOps-Release-Observability/pull/3) thêm hotfix giữ trạng thái chưa merge. [Ảnh check đỏ](../../submission/evidence/cp5-pr-red.png) · [Ảnh trace hotfix 1](../../submission/evidence/cp5-trace-hotfix-1.png) · [Ảnh trace hotfix 2](../../submission/evidence/cp5-trace-hotfix-2.png)
 
 ## 7. Bonus (bỏ trống nếu không làm)
 
