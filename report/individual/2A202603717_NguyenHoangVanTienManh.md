@@ -15,8 +15,11 @@
 
 ## 2. CP1 — Trace agent ADK
 
-- Trace Example 1 (span tool), Example 2 (tên/tag/metadata), Example 3 (span từng agent), Example 4 (score), mỗi trace ghi trace id + ảnh hoặc link:
-- Vì sao Example 2 phải dùng `run_async()`:
+- Example 1 có hai span `call_llm` và span tool `say_hello`. Trace ID `a1e9f0a2d74b22e23f3986540ebbc47b`. [Ảnh Example 1](../../submission/evidence/cp1-trace-example1.png)
+- Example 2 có tên `hello-agent-request`, hai tag `google-adk`, `cookbook` và metadata `example=named-trace`. Trace ID `0e583a8a77f48b7a9c223961bbeb3be0`. [Ảnh Example 2](../../submission/evidence/cp1-trace-named.png)
+- Example 3 chạy `researcher` trước `writer`, với tổng token từng lượt gọi lần lượt là 377 và 706. `researcher` lưu kết quả vào `research_result` trong session state. `writer` dùng kết quả đó để tóm tắt các ý về giám sát ứng dụng AI, quản lý prompt, theo dõi chi phí và đánh giá. Trace ID `8ff00bea76bd3c2f708d0597365edde7`. [Ảnh Example 3](../../submission/evidence/cp1-trace-pipeline.png)
+- Example 4 có score `user-feedback=1` kiểu `NUMERIC`, comment `The answer was helpful.`, truy vấn theo đúng ID mà script in ra. Trace ID `82600bae14fc430e02ad4c300434b307`. [Ảnh Example 4](../../submission/evidence/cp1-trace-score.png)
+- Example 2 dùng `run_async()` bên trong `propagate_attributes()` để ADK tạo span ngay trong ngữ cảnh OpenTelemetry mang tên trace, tag và metadata. API Langfuse trả về cả ba thuộc tính trên span `call_llm` của trace `0e583a8a77f48b7a9c223961bbeb3be0` (xem ảnh Example 2 ở trên). `run()` chạy vòng lặp async ở luồng nền. Bản ADK cài trong môi trường này có sao chép ngữ cảnh sang luồng đó, còn `run_async()` dùng trực tiếp ngữ cảnh hiện tại. [Log xác minh CP1](../../submission/evidence/cp1-langfuse-verification.txt)
 
 ## 3. CP2 — Release unit và baseline
 

@@ -1,0 +1,36 @@
+CP1 — 2026-12-12 (Asia/Saigon)
+Command: .\.venv\Scripts\python.exe src/part1_adk_tracing.py
+Exit code: 0
+Langfuse client is authenticated and ready!
+Scored trace_id: 82600bae14fc430e02ad4c300434b307
+
+Verified observations from GET /api/public/v2/observations (HTTP 200)
+
+Example 1 | a1e9f0a2d74b22e23f3986540ebbc47b | invocation [hello_app]
+  AGENT       agent_run [hello_agent]
+  GENERATION  call_llm                 total tokens=149
+  TOOL        say_hello
+  GENERATION  call_llm                 total tokens=192
+
+Example 2 | 0e583a8a77f48b7a9c223961bbeb3be0 | hello-agent-request
+  tags: google-adk, cookbook
+  metadata: example=named-trace
+  GENERATION call_llm and TOOL say_hello both carry the trace attributes.
+
+Example 3 | 8ff00bea76bd3c2f708d0597365edde7 | research-pipeline
+  AGENT       agent_run [researcher]
+  GENERATION  call_llm                 input=20 output=49 reasoning=308 total=377
+  AGENT       agent_run [writer]
+  GENERATION  call_llm                 input=107 output=41 reasoning=558 total=706
+
+Pipeline output from the CLI:
+[researcher] * Langfuse is an open-source LLM observability and engineering platform used for tracing, debugging, and monitoring AI applications.
+* It provides built-in tools for prompt management, cost tracking, user feedback collection, and automated model evaluations.
+[writer] Langfuse is a helpful open-source platform that makes it easy to monitor, debug, and optimize your AI applications with all-in-one tools for prompt management, cost tracking, and performance evaluations.
+
+Example 4 | 82600bae14fc430e02ad4c300434b307 | adk-request
+  SPAN        adk-request
+  TOOL        say_hello
+  GET /api/public/v3/scores filtered by this trace ID (HTTP 200):
+  id=2dd47b6be87acea3 name=user-feedback value=1 dataType=NUMERIC
+  comment=The answer was helpful.
