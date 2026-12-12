@@ -70,10 +70,12 @@
 - **Phòng ngừa.** Giữ ngưỡng JSON hợp lệ 95%, chạy test parse JSON trên ticket có output dài khi giảm `max_tokens`, và coi lỗi hợp đồng JSON hàng loạt là điều kiện chặn override. Theo dõi cảnh báo `finish_reason=length` sau phát hành để kích hoạt rollback. [Gate lần chặn](../../submission/reports/rel-074a7c1847-gate.json) · [Log trace](../../submission/evidence/cp5-incident-verification.txt)
 - **Ảnh minh chứng.** [PR](https://github.com/nhvtmanh/K5-Track2-DAY26-NguyenHoangVanTienManh-2A202603717-LLMOps-AgentOps-Release-Observability/pull/3) thêm hotfix giữ trạng thái chưa merge. [Ảnh check đỏ](../../submission/evidence/cp5-pr-red.png) · [Ảnh trace hotfix 1](../../submission/evidence/cp5-trace-hotfix-1.png) · [Ảnh trace hotfix 2](../../submission/evidence/cp5-trace-hotfix-2.png)
 
-## 7. Bonus (bỏ trống nếu không làm)
+## 7. Bonus
 
-- B1 — Canary: test bạn tự viết kiểm tra điều gì; vì sao hash ổn định theo session_id vẫn chưa đủ:
-- B2 — Drift: PSI, mức cảnh báo, metric production trên dữ liệu cao điểm thay đổi thế nào, ngưỡng cảnh báo đề xuất:
+- **B1 — Canary giữ cohort theo session.** Hai test kiểm tra tăng canary 5% → 25% → 50% và abort. Hash ổn định chỉ giữ bucket cố định. Ví dụ `ticket-0` có bucket 17, nên nếu so lại ở mỗi lượt thì session đang stable ở 5% sẽ chuyển sang canary khi ngưỡng lên 25%. Router lưu cohort lần đầu đến khi đóng session. Khi abort, session mới về stable, còn session canary đang mở giữ cohort và được liệt kê theo thứ tự để drain. [Test canary](../../tests/test_my_canary.py) · [Log 2 test đạt](../../submission/evidence/b1-canary-tests.txt)
+- **B2 — Drift đầu vào.** PSI là **0,5414**, mức `drift` theo ngưỡng của lab (> 0,2). Tỉ trọng `giao_tre` tăng từ 35,0% lên 57,5%, còn `hang_hong` giảm từ 25,0% xuống 5,0%. Lệnh `drift` so 20 ticket thường được chọn theo MSSV với toàn bộ tập cao điểm. Các metric bên dưới dùng 20 ticket được chọn cho mỗi lần eval. [Log drift](../../submission/evidence/b2-drift.txt)
+- Cùng bundle v2 với digest `sha256:e2072adb6cf5ae79`, từ tập thường sang cao điểm, score tăng **78,33% → 81,67%**. Accuracy `category` giảm **95% → 80%**, `priority` tăng **75% → 95%**, `escalate` tăng **65% → 70%** và JSON hợp lệ giảm **100% → 95%**. Lỗi tool vẫn 0%, p95 tăng 1088,0 → 1091,4 ms, chi phí giảm 0,000074 → 0,000073 USD/ticket. Ví dụ JSON lỗi trên peak là `P012`, trace ID `e7bfd4a23ae10b8e1093c963244f9a79`. Score tổng tăng cùng lúc với mức giảm chất lượng ở một số metric thành phần. [Report v2 trên tập thường](../../submission/reports/rel-1fdb8be608-candidate.json) · [Report v2 trên tập cao điểm](../../submission/reports/eval-v2-e2072adb-peak.json)
+- **Cảnh báo đề xuất.** Theo dõi khi PSI từ 0,1 đến 0,2. Nếu PSI vượt 0,2, xác nhận trên hai cửa sổ liên tiếp có ít nhất 100 ticket mỗi cửa sổ, so với baseline của cùng kênh và khung thời gian. Ưu tiên điều tra nếu `category` hoặc tỉ lệ JSON hợp lệ cũng giảm. Với mẫu 20 ticket, một lỗi đã làm tỉ lệ JSON hợp lệ giảm 5 điểm phần trăm, nên dùng kết quả lab để định hướng kiểm tra thêm. [Log PSI](../../submission/evidence/b2-drift.txt) · [Report cao điểm](../../submission/reports/eval-v2-e2072adb-peak.json)
 
 ## 8. Khó khăn và cách xử lý
 
