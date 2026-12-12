@@ -41,20 +41,21 @@
 
 ## 5. CP4 — Candidate và phát hành
 
-- Bạn sửa gì trong `v2.yaml`, nhắm vào điểm yếu nào ở CP2:
-- Metric v1 → v2 (bảng):
+- V2 bổ sung quy tắc P1 cho sự cố khẩn cấp, P2 cho vấn đề cần xử lý trên đơn hàng và P3 cho câu hỏi thường lệ. Cấu hình tiếp tục dùng `logix-mini`. Thay đổi nhắm vào `priority`, field yếu nhất ở CP2, và tăng số ticket phân đúng mức ưu tiên từ 12/20 lên 15/20. [Bundle v2](../../release/bundles/v2.yaml) · [Report v1](../../submission/reports/rel-1fdb8be608-baseline.json) · [Report v2](../../submission/reports/rel-1fdb8be608-candidate.json)
 
-| Metric                         | v1  | v2  |
-| ------------------------------ | --- | --- |
-| score                          |     |     |
-| category / priority / escalate |     |     |
-| p95 latency                    |     |     |
-| cost / item                    |     |     |
+| Metric                         | v1              | v2              |
+| ------------------------------ | --------------- | --------------- |
+| score                          | 73,33%          | 78,33%          |
+| category / priority / escalate | 95% / 60% / 65% | 95% / 75% / 65% |
+| p95 latency                    | 1062,4 ms       | 1088,0 ms       |
+| cost / item                    | 0,000064 USD    | 0,000074 USD    |
 
-- Đánh đổi cost/latency so với giới hạn trong policy:
-- Release `paused` (judge-timeout) và `promoted`: release id, đường dẫn evidence:
-- Link PR có check `eval-gate` xanh:
-- So sánh trace v1 và v2 trên cùng một ticket (trace id):
+- Prompt dài hơn làm p95 tăng 25,6 ms, tương ứng 2,41% (tỉ lệ 1,0241, giới hạn 1,3). Chi phí mô phỏng tăng 0,000010 USD/ticket, tương ứng 15,63% (tỉ lệ khoảng 1,1562, giới hạn 2,0). JSON hợp lệ vẫn đạt 100%, lỗi tool 0% và score tăng 5 điểm phần trăm. [Gate lần promote](../../submission/reports/rel-1fdb8be608-gate.json) · [Policy](../../release/policy.yaml)
+- Lần `rel-efc1e5556a` chạy với `--judge-timeout 0.3`, chỉ chấm 14/20 ticket (70%, dưới ngưỡng 90%) ở cả baseline và candidate. Gate trả `INCONCLUSIVE`, audit ghi `paused` và production giữ v1. Lần `rel-1fdb8be608` chấm đủ 20/20 ticket, gate `PASS`, audit ghi `promoted` và registry chuyển production sang v2 với digest `sha256:e2072adb6cf5ae79`. [Audit](../../release/audit_log.jsonl) · [Gate lần pause](../../submission/reports/rel-efc1e5556a-gate.json) · [Registry](../../release/registry.json) · [Log CI local và release](../../submission/evidence/cp4-release-verification.txt)
+- [PR](https://github.com/nhvtmanh/K5-Track2-DAY26-NguyenHoangVanTienManh-2A202603717-LLMOps-AgentOps-Release-Observability/pull/1)
+- [Ảnh check eval-gate trên GitHub](../../submission/evidence/cp4-pr-green.png)
+- [Kết quả CI local](../../submission/evidence/cp4-release-verification.txt)
+- Ticket `T050` hỏi dịch vụ gửi hàng đi Huế cuối tuần, nhãn chuẩn `P3`. V1 trả `P2` ở trace `e3ddbaa379662729a53dcac36a58fd7e`. V2 trả đúng `P3` ở trace `0d8575fdbcdc2c93140b1170ebe2097e`. Trace v2 của lượt promote mang version `cand-e2072adb` vì được ghi khi v2 còn là candidate. [Ảnh đối chiếu](../../submission/evidence/cp4-langfuse-v1-v2-T050.png) · [Report v1](../../submission/reports/rel-1fdb8be608-baseline.json) · [Report v2](../../submission/reports/rel-1fdb8be608-candidate.json) · [Dataset gốc](../../data/tickets.jsonl)
 
 ## 6. CP5 — Báo cáo sự cố hotfix
 
