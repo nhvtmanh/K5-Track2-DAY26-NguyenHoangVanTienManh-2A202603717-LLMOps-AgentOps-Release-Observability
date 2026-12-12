@@ -79,14 +79,14 @@
 
 ## 8. Khó khăn và cách xử lý
 
-- Lỗi đã gặp (log đã che key), nguyên nhân, cách xử lý:
+- Khi đối chiếu CP1, endpoint đọc trace cũ của Langfuse trả HTTP 410 vì đã ngừng hỗ trợ. Chuyển sang API observations v2 và scores v3 để xác minh span và score theo trace ID. [Log xác minh](../../submission/evidence/cp1-langfuse-verification.txt)
 
 ## 9. Tự đánh giá
 
-- Điểm tự chấm theo `RUBRIC.md` (C1–C6, bonus):
-- Điều bạn học được nhiều nhất:
+- Tự chấm tạm **96/100** (C1 10/10, C2 15/15, C3 25/25, C4 20/20, C5 20/20, C6 6/10). Bonus dự kiến **10/10** (B1 5/5, B2 5/5). Điểm còn phụ thuộc test ẩn và xác nhận nộp trên LMS. [Rubric](../../RUBRIC.md)
+- Bài học chính là kiểm tra độ đầy đủ của bằng chứng trước khi xét chất lượng. Lượt CP3 có 10 mẫu, dưới ngưỡng 15, nên gate trả `INCONCLUSIVE` dù cả 10 mẫu đã được chấm. [Log CP3](../../submission/evidence/cp3-gate-inconclusive.txt)
 
 ## 10. Tài liệu tham khảo
 
-- Tài liệu đã dùng:
-- Công cụ AI đã dùng, dùng cho phần nào:
+- Tài liệu đã dùng gồm [README](../../README.md), [Checkpoints](../../CHECKPOINTS.md), [Rubric](../../RUBRIC.md), [hướng dẫn nộp bài](../../SUBMISSION.md) và [Langfuse Cookbook về Google ADK](https://colab.research.google.com/github/langfuse/langfuse-docs/blob/main/cookbook/integration_google_adk.ipynb).
+- Dùng Codex để hỗ trợ triển khai và kiểm thử mã lab, đối chiếu trace, log, chỉ số eval và soạn báo cáo.
