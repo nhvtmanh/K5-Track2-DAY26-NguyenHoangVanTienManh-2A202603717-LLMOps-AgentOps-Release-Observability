@@ -59,5 +59,40 @@ def decide(baseline: dict, candidate: dict, policy: dict) -> dict:
     Lưu ý: "score_drop" so với baseline chứ không so với một ngưỡng tuyệt đối, để bắt được trường hợp
     "tụt vài điểm nhưng vẫn trên ngưỡng" (slide §3, eval gate trong thực tế).
     """
-    # TODO CP3: hoàn thành hàm này. Dùng hàm check() ở trên để tạo từng check.
-    raise NotImplementedError("TODO CP3: decide")
+    reasons = []
+    for label, metrics in (("baseline", baseline), ("candidate", candidate)):
+        missing = [name for name in REQUIRED_METRICS if metrics.get(name) is None]
+        if missing:
+            reasons.append(f"{label}: thiếu metric {', '.join(missing)}")
+        for metric, policy_key in (("n", "min_samples"), ("judge_coverage", "min_judge_coverage")):
+            value = metrics.get(metric)
+            minimum = policy[policy_key]
+            if value is not None and value < minimum:
+                reasons.append(f"{label}: {metric} = {value} < {minimum} ({policy_key})")
+
+    for metric in ("p95_latency_ms", "cost_per_item_usd"):
+        value = baseline.get(metric)
+        if value is not None and value <= 0:
+            reasons.append(f"baseline: {metric} = {value}, cần > 0 để tính tỉ lệ")
+
+    if reasons:
+        return {"decision": "INCONCLUSIVE", "policy_version": policy["policy_version"],
+                "checks": [], "reasons": reasons}
+
+    absolute = policy["absolute"]
+    relative = policy["relative"]
+    checks = [
+        check("json_valid_rate", candidate["json_valid_rate"], ">=", absolute["json_valid_rate_min"]),
+        check("tool_error_rate", candidate["tool_error_rate"], "<=", absolute["tool_error_rate_max"]),
+        check("score_drop", baseline["score"] - candidate["score"], "<=", relative["score_drop_max"]),
+        check("p95_latency_ratio", candidate["p95_latency_ms"] / baseline["p95_latency_ms"],
+              "<=", relative["p95_latency_ratio_max"]),
+        check("cost_ratio", candidate["cost_per_item_usd"] / baseline["cost_per_item_usd"],
+              "<=", relative["cost_ratio_max"]),
+    ]
+    reasons = [
+        f"{result['name']}: {result['value']:.6g} không đạt {result['op']} {result['threshold']}"
+        for result in checks if not result["ok"]
+    ]
+    return {"decision": "FAIL" if reasons else "PASS", "policy_version": policy["policy_version"],
+            "checks": checks, "reasons": reasons}

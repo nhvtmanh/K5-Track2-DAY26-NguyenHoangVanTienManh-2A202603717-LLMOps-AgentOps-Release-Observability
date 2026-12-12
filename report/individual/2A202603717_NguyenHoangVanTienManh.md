@@ -34,10 +34,10 @@
 
 ## 4. CP3 — Eval gate
 
-- Lần INCONCLUSIVE: lệnh, kết quả, lý do:
-- Lần thử với bundle `scratch/`: lệnh, kết quả, check nào hỏng/đạt:
-- INCONCLUSIVE khác FAIL thế nào, vì sao không được coi là PASS:
-- Vì sao `score_drop` so với baseline:
+- **INCONCLUSIVE.** Chạy `eval --bundle release/bundles/v1.yaml --limit 10`, rồi dùng `gate` so report 10 ticket với baseline CP2 đủ 20 ticket. Coverage của lượt thử là 100%, nhưng 10 mẫu thấp hơn mức tối thiểu 15 của `gate-v1`. Gate trả mã thoát 2 trước khi xét chất lượng. Trace mẫu `f3cb1b8253c9b8e036ae470acfb2f360`. [Lệnh và log gate](../../submission/evidence/cp3-gate-inconclusive.txt) · [Report 10 ticket](../../submission/reports/eval-cp3-v1-limit10.json) · [Baseline CP2](../../submission/reports/eval-v1-417e8368.json)
+- **PASS.** Chạy `eval --bundle scratch/v1-temp.yaml` trên 20 ticket, rồi dùng `gate` so với baseline CP2. Bản thử chỉ đổi `temperature` từ 0.2 lên 0.3, nên digest đổi thành `sha256:f749318531a3be89`. Cả hai mức nhiệt độ đều cho mức phạt bằng 0 trong mock LLM, vì công thức là `max(0, temperature - 0.3) * 0.2`. Hai report cùng đạt score 73,33% và cả 5 check đều đạt. JSON hợp lệ 100%, lỗi tool 0%, score drop 0, tỉ lệ p95 và tỉ lệ chi phí đều là 1,00. Trace mẫu `f822bae7a5058373c50539d99ab56649`. [Bundle thử](../../scratch/v1-temp.yaml) · [Lệnh và log gate](../../submission/evidence/cp3-gate-scratch.txt) · [Report bản thử](../../submission/reports/eval-cp3-v1-temp.json)
+- **INCONCLUSIVE** là chưa đủ bằng chứng. Lượt giới hạn 10 ticket dừng vì thiếu mẫu dù đã chấm đủ 10 ticket. **FAIL** yêu cầu đủ bằng chứng để chạy 5 check và có ít nhất một check trượt. **PASS** yêu cầu đủ bằng chứng và cả 5 check đều đạt, như lượt thử 20 ticket. [Log INCONCLUSIVE](../../submission/evidence/cp3-gate-inconclusive.txt) · [Log PASS](../../submission/evidence/cp3-gate-scratch.txt)
+- `score_drop` so với production để phát hiện mức suy giảm mà một ngưỡng điểm tuyệt đối có thể bỏ qua. Với baseline 73,33% và mức giảm cho phép 2 điểm phần trăm, candidate phải đạt xấp xỉ 71,33% trên bộ eval đủ bằng chứng để qua riêng check này. Lượt thử đủ 20 ticket đạt 73,33%, nên mức giảm thực tế bằng 0. [Policy gate-v1](../../release/policy.yaml) · [Log PASS](../../submission/evidence/cp3-gate-scratch.txt)
 
 ## 5. CP4 — Candidate và phát hành
 
