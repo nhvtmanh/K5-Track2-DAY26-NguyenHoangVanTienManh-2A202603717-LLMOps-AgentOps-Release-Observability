@@ -10,7 +10,7 @@
 - MSSV (trùng `student.yaml`): 2A202603717
 - Email: nhvtmanh@gmail.com
 - Link repository: https://github.com/nhvtmanh/K5-Track2-DAY26-NguyenHoangVanTienManh-2A202603717-LLMOps-AgentOps-Release-Observability.git
-- Dataset version (in ra khi chạy `eval`):
+- Dataset version (in ra khi chạy `eval`): `ds-b037558444`. [Report baseline](../../submission/reports/eval-v1-417e8368.json)
 - Hệ điều hành / Python: Microsoft Windows 11 Home Single Language (64-bit) / Python 3.11.9
 
 ## 2. CP1 — Trace agent ADK
@@ -23,11 +23,14 @@
 
 ## 3. CP2 — Release unit và baseline
 
-- Digest của v1:
-- Trường nào nằm trong digest, trường nào không, vì sao:
-- Metric baseline v1 (score và từng field, json_valid, tool_error, p95, cost):
-- Field yếu nhất và 2 trace minh họa (trace id + ticket id + output sai ở đâu):
-- Điều gì xảy ra khi sửa `v1.yaml` sau khi đã đăng ký, và vì sao như vậy là đúng:
+- Production trỏ tới v1, digest `sha256:417e8368e80dc27a`. Version trên Langfuse là `v1-417e8368`, session của lần eval là `eval-main-2bb0a5d7`. [Registry](../../release/registry.json) · [Report baseline](../../submission/reports/eval-v1-417e8368.json)
+- Digest băm JSON đã sắp xếp khóa của `model`, `params`, `prompt` và `tools` vì chúng quyết định cách bundle chạy. Các trường mô tả như `name`, `description` và `commit_message` được bỏ qua để chỉnh mô tả vẫn giữ định danh. Trên v1, đổi riêng `description` giữ nguyên `sha256:417e8368e80dc27a`, còn đổi `temperature` từ 0.2 lên 0.3 cho `sha256:f749318531a3be89`. [Log kiểm chứng digest](../../submission/evidence/cp2-baseline-verification.txt)
+- Baseline chấm 20/20 ticket, coverage 100%, score 73,33%. Accuracy của `category` là 95% (19/20), `priority` là 60% (12/20) và `escalate` là 65% (13/20). JSON hợp lệ 100%, lỗi tool 0%, p95 1062,4 ms, chi phí trung bình 0,000064 USD/ticket. [Report baseline](../../submission/reports/eval-v1-417e8368.json)
+- Field yếu nhất là `priority` với 8/20 ticket sai. Đối chiếu output trên Langfuse với `gold.priority` trong dataset cho hai ví dụ sau. [Log đối chiếu](../../submission/evidence/cp2-baseline-verification.txt) · [Dataset gốc](../../data/tickets.jsonl)
+  - `T012`, trace ID `7f8df60c4582d3d88e412057d3ab7054`. Ticket báo màn hình hỏng mạch, cần xử lý gấp và dọa phản ánh lên báo chí. Output `P3`, nhãn chuẩn `P1`, nên mức độ ưu tiên bị đánh giá quá thấp.
+  - `T051`, trace ID `c5d01a3dce5cda4e3334604dac442d5a`. Ticket hỏi cách đổi số điện thoại trên tài khoản. Output `P1`, nhãn chuẩn `P3`, nên câu hỏi thông thường bị đánh giá quá khẩn cấp.
+- Khi thử đổi `temperature` trên bản sao tạm của `v1.yaml`, `eval --label production` đối chiếu với registry thật và dừng trước khi chấm vì digest mới `sha256:f749318531a3be89` khác digest đã đăng ký. Kiểm tra này bảo đảm production và rollback cùng trỏ tới đúng nội dung đã đăng ký. Bản v1 trong repo giữ nguyên từng byte. [Log thử tính bất biến](../../submission/evidence/cp2-baseline-verification.txt)
+- [Ảnh Langfuse lọc theo version](../../submission/evidence/cp2-langfuse-filter-v1.png)
 
 ## 4. CP3 — Eval gate
 

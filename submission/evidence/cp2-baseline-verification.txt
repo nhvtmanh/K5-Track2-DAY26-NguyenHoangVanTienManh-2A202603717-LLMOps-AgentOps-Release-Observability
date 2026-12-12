@@ -1,0 +1,28 @@
+CP2 baseline verification — 2026-12-12 (Asia/Saigon)
+
+pytest -q -k digest
+3 passed, 6 deselected
+
+python src/run.py init
+Đã đăng ký v1 (sha256:417e8368e80dc27a) và gắn nhãn production.
+
+python src/run.py status
+production -> v1 sha256:417e8368e80dc27a (release/bundles/v1.yaml)
+
+python src/run.py eval --label production
+v1.yaml [sha256:417e8368e80dc27a] dataset ds-b037558444
+n=20 (chấm 20, coverage 100.0%) | score 73.3% [cat 95.0%, pri 60.0%, esc 65.0%] | json_valid 100.0% | tool_err 0.0% | p95 1062 ms | cost/item $0.000064
+report: submission/reports/eval-v1-417e8368.json
+
+Langfuse GET /api/public/v2/observations (HTTP 200)
+run=eval-main-2bb0a5d7 version=v1-417e8368 matches=20/20
+Đối chiếu output trên Langfuse với items[].output trong report và gold.priority trong data/tickets.jsonl:
+T012 | 7f8df60c4582d3d88e412057d3ab7054 | priority=P3 | gold=P1
+T051 | c5d01a3dce5cda4e3334604dac442d5a | priority=P1 | gold=P3
+
+Thử tính bất biến bằng CLI với bản sao tạm, dùng registry thật:
+Original digest: sha256:417e8368e80dc27a
+Description-only digest: sha256:417e8368e80dc27a
+temperature: 0.2 -> 0.3
+SystemExit: File release/bundles/v1.yaml đã bị sửa sau khi đăng ký: digest sha256:f749318531a3be89 khác sha256:417e8368e80dc27a trong registry. Version là bất biến — hoàn tác thay đổi và tạo bundle mới.
+Production file unchanged: sha256:417e8368e80dc27a
